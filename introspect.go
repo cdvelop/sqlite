@@ -85,6 +85,24 @@ func columns(q queryer, table string) ([]ddl.ColumnInfo, error) {
 	return cols, rows.Err()
 }
 
+func indexes(q queryer, table string) ([]string, error) {
+	rows, err := q.Query("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = ? ORDER BY name", table)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var names []string
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
+		}
+		names = append(names, name)
+	}
+	return names, rows.Err()
+}
+
 // Tables returns all user-defined table names in the database.
 func (c *sqliteConn) Tables() ([]string, error) {
 	return tables(c)
@@ -95,6 +113,11 @@ func (c *sqliteConn) Columns(table string) ([]ddl.ColumnInfo, error) {
 	return columns(c, table)
 }
 
+// Indexes returns all index names for the given table.
+func (c *sqliteConn) Indexes(table string) ([]string, error) {
+	return indexes(c, table)
+}
+
 // Tables returns all user-defined table names in the database.
 func (e *sqliteTxExecutor) Tables() ([]string, error) {
 	return tables(e)
@@ -103,6 +126,11 @@ func (e *sqliteTxExecutor) Tables() ([]string, error) {
 // Columns returns full column metadata for the given table using PRAGMA table_info.
 func (e *sqliteTxExecutor) Columns(table string) ([]ddl.ColumnInfo, error) {
 	return columns(e, table)
+}
+
+// Indexes returns all index names for the given table.
+func (e *sqliteTxExecutor) Indexes(table string) ([]string, error) {
+	return indexes(e, table)
 }
 
 // Ensure both executors implement TableIntrospector

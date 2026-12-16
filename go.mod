@@ -4,10 +4,10 @@ go 1.26.8
 
 require (
 	modernc.org/sqlite v1.54.0
-	webtyp.com/ddl v0.0.62
+	webtyp.com/ddl v0.0.65
 	webtyp.com/fmt v1.0.3
-	webtyp.com/model v0.2.34
-	webtyp.com/sqlt v0.0.21
+	webtyp.com/model v0.2.35
+	webtyp.com/sqlt v0.0.32
 	webtyp.com/storage v0.2.9
 )
 
@@ -23,3 +23,5 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect
 )
+
+replace webtyp.com/storage => ../storage

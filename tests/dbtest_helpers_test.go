@@ -50,7 +50,7 @@ func dbCreate(conn storage.Conn, exec execer, m model.Model) error {
 }
 
 func dbReadOne(conn storage.Conn, exec execer, m model.Model, conds ...storage.Condition) error {
-	q := storage.Query{Action: storage.ActionReadOne, Table: m.ModelName(), Conditions: conds, Limit: 1}
+	q := storage.Query{Action: storage.ActionReadOne, Table: m.ModelName(), Columns: storage.Columns(m.Schema()), Conditions: conds, Limit: 1}
 	plan, err := conn.Compile(q, m)
 	if err != nil {
 		return err
@@ -69,6 +69,7 @@ type readAllOpts struct {
 func dbReadAll(conn storage.Conn, exec execer, template model.Model, newModel func() model.Model, opts readAllOpts, each func(model.Model)) error {
 	q := storage.Query{
 		Action: storage.ActionReadAll, Table: template.ModelName(),
+		Columns:    storage.Columns(template.Schema()),
 		Conditions: opts.Conditions, OrderBy: opts.OrderBy, GroupBy: opts.GroupBy,
 		Limit: opts.Limit, Offset: opts.Offset,
 	}
