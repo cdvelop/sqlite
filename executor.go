@@ -202,3 +202,12 @@ var (
 	_ storage.TxBoundExecutor = (*sqliteTxExecutor)(nil)
 	_ ddl.Compiler            = (*sqliteConn)(nil)
 )
+
+// MeasureTablesForFastQueries makes SQLite measure its tables (ANALYZE) inside the transaction, so
+// rows inserted by it are counted when the planner chooses an index.
+func (e *sqliteTxExecutor) MeasureTablesForFastQueries() error {
+	_, err := e.Exec("ANALYZE")
+	return err
+}
+
+var _ storage.FastQueryTableMeasurer = (*sqliteTxExecutor)(nil)
